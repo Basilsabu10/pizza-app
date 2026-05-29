@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🍕 Slice of Heaven Pizza Shop
 
-## Getting Started
+A modern, fully editable pizza shop web application built with Next.js, React, Tailwind CSS, and Firebase. Anyone can add, edit, and delete pizzas without authentication!
 
-First, run the development server:
+## Features
 
+✨ **No Authentication Required** - Visitors can freely add, edit, and delete pizzas  
+📸 **Image Uploads** - Upload pizza images directly to Firebase Storage  
+🔄 **Real-Time Updates** - See menu changes instantly across all browsers  
+🛒 **Shopping Cart** - Add pizzas to cart and checkout  
+📱 **Responsive Design** - Works on desktop, tablet, and mobile  
+☁️ **Serverless** - Built entirely on Firebase - no backend server needed  
+⚡ **Fast Deployment** - Deploy instantly to Vercel  
+
+## Tech Stack
+
+- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
+- **Database**: Firebase Firestore
+- **Storage**: Firebase Cloud Storage
+- **Hosting**: Vercel
+- **Image Upload**: react-dropzone
+
+## Quick Start
+
+### Local Development
+
+1. **Setup environment:**
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd pizza-app
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Create `.env.local` with Firebase credentials** (see DEPLOYMENT.md)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. **Run dev server:**
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Open http://localhost:3000
 
-## Learn More
+### Deployment
 
-To learn more about Next.js, take a look at the following resources:
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete Firebase and Vercel setup.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+├── app/                    # Next.js app directory
+│   ├── layout.tsx         # Main layout
+│   ├── page.tsx           # Home page
+│   └── menu/page.tsx      # Menu with CRUD
+├── components/            # React components
+│   ├── PizzaCard.tsx      # Pizza card
+│   ├── AddPizzaForm.tsx   # Add form
+│   ├── EditPizzaForm.tsx  # Edit form
+│   └── Cart.tsx           # Shopping cart
+├── lib/                   # Core logic
+│   ├── firebase.ts        # Firebase config
+│   └── pizzaService.ts    # Firestore operations
+└── public/                # Pizza images
+```
 
-## Deploy on Vercel
+## How It Works
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **View**: Fetch pizzas from Firestore (real-time)
+- **Add**: Upload image to Storage, save to Firestore
+- **Edit**: Update pizza details and/or image
+- **Delete**: Remove pizza from Firestore
+- **Cart**: Manage items in localStorage, checkout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment Variables
+
+```
+NEXT_PUBLIC_FIREBASE_API_KEY
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+NEXT_PUBLIC_FIREBASE_PROJECT_ID
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+NEXT_PUBLIC_FIREBASE_APP_ID
+```
+
+## Key Features
+
+- ✅ No backend server needed
+- ✅ Real-time database updates
+- ✅ Image upload to cloud storage
+- ✅ Fully responsive design
+- ✅ One-click Vercel deployment
+
+## Next Steps
+
+1. Create Firebase project
+2. Add environment variables
+3. Deploy to Vercel
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed instructions.
+
+---
+
+Made with ❤️ - Slice of Heaven Pizza Shop
