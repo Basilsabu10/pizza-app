@@ -9,12 +9,7 @@ import {
   orderBy,
   Timestamp,
 } from 'firebase/firestore';
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL,
-} from 'firebase/storage';
-import { db, storage } from './firebase';
+import { db } from './firebase';
 import { v4 as uuidv4 } from 'uuid';
 
 export interface Pizza {
@@ -54,12 +49,69 @@ const generateSessionId = () => {
   return 'server';
 };
 
+const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const CLOUDINARY_UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+
+// Validate Cloudinary configuration
+if (typeof window !== 'undefined') {
+  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+    console.error(
+      'Cloudinary environment variables are not configured. Please set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET in your .env.local or Vercel environment variables.'
+    );
+  }
+}
+
+export const validateCloudinaryConfig = (): { valid: boolean; message?: string } => {
+  if (!CLOUDINARY_CLOUD_NAME) {
+    return {
+      valid: false,
+      message: 'Cloudinary Cloud Name is not configured. Check your environment variables.',
+    };
+  }
+  if (!CLOUDINARY_UPLOAD_PRESET) {
+    return {
+      valid: false,
+      message: 'Cloudinary Upload Preset is not configured. Check your environment variables.',
+    };
+  }
+  return { valid: true };
+};
+
 export const uploadImage = async (file: File): Promise<string> => {
-  const fileName = `${Date.now()}-${uuidv4()}-${file.name}`;
-  const storageRef = ref(storage, `pizzas/${fileName}`);
-  await uploadBytes(storageRef, file);
-  const downloadURL = await getDownloadURL(storageRef);
-  return downloadURL;
+  const config = validateCloudinaryConfig();
+  if (!config.valid) {
+    throw new Error(config.message || 'Cloudinary is not configured');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET!);
+  formData.append('folder', 'pizzas');
+
+  try {
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+      {
+        method: 'POST',
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        errorData.error?.message || `Cloudinary upload failed with status ${response.status}`
+      );
+    }
+
+    const data = await response.json();
+    return data.secure_url as string;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new Error(`Image upload failed: ${error.message}`);
+    }
+    throw error;
+  }
 };
 
 export const getPizzas = async (): Promise<Pizza[]> => {

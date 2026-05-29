@@ -1,6 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
 import { getAnalytics } from 'firebase/analytics';
 
 const firebaseConfig = {
@@ -16,7 +15,6 @@ const firebaseConfig = {
 // Prevent re-initialization in hot-reload environments
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 
 // Analytics must only run in the browser
 export let analytics: ReturnType<typeof getAnalytics> | undefined;

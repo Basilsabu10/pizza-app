@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { addPizza } from '@/lib/pizzaService';
+import { addPizza, validateCloudinaryConfig } from '@/lib/pizzaService';
 import Image from 'next/image';
 
 interface AddPizzaFormProps {
@@ -23,6 +23,14 @@ export default function AddPizzaForm({
   const [preview, setPreview] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [configError, setConfigError] = useState('');
+
+  useEffect(() => {
+    const config = validateCloudinaryConfig();
+    if (!config.valid) {
+      setConfigError(config.message || 'Cloudinary configuration error');
+    }
+  }, []);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
@@ -51,6 +59,11 @@ export default function AddPizzaForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (configError) {
+      setError(configError);
+      return;
+    }
 
     if (!formData.name.trim()) {
       setError('Pizza name is required');
@@ -87,6 +100,28 @@ export default function AddPizzaForm({
       setIsSubmitting(false);
     }
   };
+
+  if (configError) {
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div className="bg-white rounded-lg max-w-md w-full p-6">
+          <h2 className="text-2xl font-bold mb-4 text-red-600">Configuration Error</h2>
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            {configError}
+          </div>
+          <p className="text-gray-700 mb-4">
+            Please check your environment variables in <code className="bg-gray-100 px-2 py-1 rounded">.env.local</code> or Vercel.
+          </p>
+          <button
+            onClick={onCancel}
+            className="w-full px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
