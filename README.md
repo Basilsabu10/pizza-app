@@ -30,9 +30,14 @@ cd pizza-app
 npm install
 ```
 
-2. **Create `.env.local` with Firebase credentials** (see DEPLOYMENT.md)
+2. **Copy `.env.example` to `.env.local` and fill in your credentials:**
+```bash
+cp .env.example .env.local
+```
 
-3. **Run dev server:**
+3. **Update `.env.local` with Firebase and Cloudinary values** (see DEPLOYMENT.md and CLOUDINARY_SETUP.md)
+
+4. **Run dev server:**
 ```bash
 npm run dev
 ```
@@ -78,6 +83,9 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
 NEXT_PUBLIC_FIREBASE_APP_ID
+NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
 ```
 
 ## Key Features

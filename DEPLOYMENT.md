@@ -40,27 +40,23 @@ service cloud.firestore {
 }
 ```
 
-### 1.3 Enable Cloud Storage
+### 1.3 Image Storage: Use Cloudinary (Recommended)
 
-1. Go to **Build > Storage**
-2. Click **Get Started**
-3. Select **Start in test mode**
-4. Choose location (same as Firestore recommended)
-5. Click **Done**
+**⭐ We recommend Cloudinary for image storage** - it's free, fast, and requires minimal setup.
 
-**For production, update Storage rules to:**
+See [CLOUDINARY_SETUP.md](CLOUDINARY_SETUP.md) for complete Cloudinary integration guide including:
+- Account setup
+- Upload preset configuration
+- Code implementation
+- Environment variables
+- Deployment to Vercel
 
-```
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /pizzas/{allPaths=**} {
-      allow read: if true;
-      allow create, write, delete: if true;
-    }
-  }
-}
-```
+**Free Tier Benefits:**
+- 25 GB/month storage (vs Firebase's costs)
+- 25 GB/month bandwidth
+- Automatic image optimization
+- Global CDN delivery
+- No credit card required
 
 ### 1.4 Get Firebase Credentials
 
@@ -80,22 +76,22 @@ const firebaseConfig = {
 };
 ```
 
-5. Save each value - you'll need them for Vercel
+5. Save each value - you'll need them locally
 
-## Step 2: Local Development (Optional)
+## Step 2: Local Development Setup
 
-### 2.1 Setup Environment Variables
+### 2.1 Setup Environment Variables with Cloudinary
+
+See [CLOUDINARY_SETUP.md](CLOUDINARY_SETUP.md) for detailed setup. Quick summary:
 
 1. In the pizza-app folder, create `.env.local`:
 
 ```
-NEXT_PUBLIC_FIREBASE_API_KEY=YOUR_API_KEY
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=YOUR_PROJECT.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=YOUR_PROJECT_ID
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=YOUR_PROJECT.appspot.com
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=YOUR_SENDER_ID
-NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_APP_ID
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your_cloud_name
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=pizza_uploads
 ```
+
+2. Get your Cloud Name from [Cloudinary Dashboard](https://cloudinary.com/console)
 
 ### 2.2 Run Locally
 
@@ -111,7 +107,7 @@ Open http://localhost:3000 in your browser.
 - Go to Menu page ✓
 - Click "Add New Pizza" ✓
 - Upload an image, fill details, submit ✓
-- Verify pizza appears in menu ✓
+- Verify pizza appears in menu with image ✓
 - Try Edit and Delete buttons ✓
 - Add pizzas to cart and checkout ✓
 
@@ -145,16 +141,17 @@ git push -u origin main
 ### 3.3 Configure Environment Variables
 
 1. In Vercel project settings, go to **Settings > Environment Variables**
-2. Add each Firebase variable:
-   - `NEXT_PUBLIC_FIREBASE_API_KEY`
-   - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-   - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-   - `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
-   - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
-   - `NEXT_PUBLIC_FIREBASE_APP_ID`
+2. Add Cloudinary variables:
+   - **Key:** `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
+   - **Value:** Your Cloudinary Cloud Name
+   - **Environments:** Production and Preview
 
-3. For each variable, set it for **Production** and **Preview** environments
-4. Click **Save**
+3. Add:
+   - **Key:** `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`
+   - **Value:** `pizza_uploads`
+   - **Environments:** Production and Preview
+
+4. Click **Save** and redeploy
 
 ### 3.4 Deploy
 
@@ -168,21 +165,24 @@ git push -u origin main
 2. Test all functionality:
    - Home page displays correctly
    - Menu page loads pizzas from Firebase
-   - Can add new pizzas
+   - Can add new pizzas with images
    - Can edit/delete pizzas
-   - Images upload to Firebase Storage
+   - Images upload to Cloudinary and display
    - Add to cart functionality works
 
 ## Troubleshooting
 
 ### Images not loading
-- Check Firebase Storage rules allow public read access
-- Verify Storage bucket name in environment variables
+- Verify `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` is set correctly in Vercel
+- Check that Cloudinary upload preset exists and is set to `Unsigned`
+- Verify images appear in Cloudinary Dashboard → Media Library
+- See [CLOUDINARY_SETUP.md](CLOUDINARY_SETUP.md#troubleshooting) for detailed troubleshooting
 
 ### "Failed to add pizza" error
-- Check all Firebase environment variables are correct
-- Verify Firestore database is enabled
-- Check Firestore rules allow write access
+- Check all Cloudinary environment variables are correct
+- Verify Firestore database is enabled (for storing pizza data)
+- Check browser console for detailed error messages
+- Ensure image file size is under 5MB
 
 ### Build fails on Vercel
 - Check build logs in Vercel dashboard
